@@ -1,3 +1,40 @@
+<?php
+
+require_once 'connect.php';
+$id = $password = $confirmPassword = $name = $email = $userType = ""; 
+if($_SERVER["REQUEST_METHOD"]=="POST") {
+	$id = test_input($_POST["id"]);
+	$password = test_input($_POST["password"]);
+	$confirmPassword = test_input($_POST["confirmPassword"]);
+	$name = test_input($_POST["name"]);
+	$email = test_input($_POST["email"]);
+	$userType = isset($_POST["userType"]) ? test_input($_POST["name"]) : "";
+}
+function test_input($data) {
+	return htmlspecialchars(stripslashes((trim($data))));
+}
+
+try{
+	$stmt = $conn->prepare("
+	INSERT INTO registration (id, password, confirmPassword, name, email, userType)
+	VALUES (:id, :password, :confirmPassword, :name, :email, :userType)
+	");
+
+	$stmt->bindParam(':id', $id);
+	$stmt->bindParam(':password', $password);
+	$stmt->bindParam(':confirmPassword', $confirmPassword);
+	$stmt->bindParam(':name', $name);
+	$stmt->bindParam(':email', $email);
+	$stmt->bindParam(':userType', $userType);
+	
+	$stmt->execute();
+} catch(PDOException $e) {
+	echo "failed".$e->getMessage();
+}
+
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -17,15 +54,11 @@
 			display: flex;
 			flex-direction: column;
 			padding: 30px;
-			padding: 14px;
-            border-radius: 15px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4)
 		}
 		legend{
 			font-size: 1.3rem;
 			font-weight: 900;
 		}
-		
 	</style>
 </head>
 
@@ -44,7 +77,7 @@
 			Email:
 			<input type="email" name="email">
 			User Type[User/Admin]: <br>
-			<select name="dropdown">
+			<select name="userType">
 				<option value="user">User</option>
 				<option value="admin">Admin</option>
 			</select>
